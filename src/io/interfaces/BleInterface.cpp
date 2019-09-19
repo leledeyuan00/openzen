@@ -8,8 +8,15 @@ namespace zen
         : IIoInterface(subscriber)
         , m_handler(std::move(handler))
         , m_terminate(false)
-        , m_pollingThread(&BleInterface::run, this)
+        , m_ioReader(&BleInterface::run, this)
     {}
+
+    BleInterface::~BleInterface()
+    {
+        m_terminate = true;
+        m_handler.reset();
+        m_ioReader.join();
+    }
 
     ZenError BleInterface::send(gsl::span<const std::byte> data) noexcept
     {
@@ -36,11 +43,31 @@ namespace zen
     {
         while (!m_terminate)
         {
-            while (auto data = m_handler->tryToGetReceivedData())
-                if (auto error = publishReceivedData(*data))
-                    return error;
+            // This is the only place where we read asynchronously, so no need to check the expected
+            auto future = m_handler->readAsync();
+            future->wait();
 
-            std::this_thread::sleep_for(std::chrono::milliseconds(1));
+            try
+            {
+                auto buffer = future->get();
+                if (buffer.has_value())
+                {
+                    if (auto error = publishReceivedData(*buffer))
+                        return error;
+                }
+                else
+                {
+                    if (buffer.error() == ZenError_Io_NotInitialized)
+                    {
+                        // [TODO] Try to reconnect
+                    }
+                    return buffer.error();
+                }
+            }
+            catch (...)
+            {
+                return ZenError_Unknown;
+            }
         }
 
         return ZenError_None;

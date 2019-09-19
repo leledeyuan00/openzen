@@ -2,33 +2,41 @@
 #define ZEN_IO_BLE_BLEDEVICEHANDLER_H_
 
 #include <atomic>
+#include <future>
 #include <optional>
 #include <string>
 
 #include <gsl/span>
-#include <QLowEnergyController>
+
+#include "qlowenergycontroller.h"
+#include "qthread.h"
+
+#include "nonstd/expected.hpp"
 
 #include "ZenTypes.h"
+#include "utility/Ownership.h"
 #include "utility/LockingQueue.h"
 #include "utility/ThreadFence.h"
 
 namespace zen
 {
-    class BleDeviceHandler : public QObject
+    class BleDeviceHandler : public QThread
     {
         Q_OBJECT
 
-        static constexpr const unsigned char ZEN_SENSOR_UUID[16] { 0xcc, 0x77, 0xba, 0xf1, 0x42, 0x27, 0x4d, 0x8e, 0x9b, 0x46, 0xcb, 0xe7, 0x66, 0x16, 0xd5, 0x0b };
-        static constexpr const unsigned char ZEN_IMUDATA_UUID[16] { 0xc1, 0x3c, 0x35, 0x55, 0x28, 0x11, 0xe1, 0xaa, 0x76, 0x48, 0x42, 0xb0, 0x80, 0xd7, 0xad, 0xe7 };
+        using async_read_value_t = nonstd::expected<std::vector<std::byte>, ZenError>;
 
     public:
         BleDeviceHandler(std::string_view address);
         ~BleDeviceHandler();
 
+        BleDeviceHandler(BleDeviceHandler&&) = default;
+
         ZenSensorInitError initialize();
 
+        nonstd::expected<std::future<async_read_value_t>, ZenAsyncStatus> readAsync() noexcept;
+
         ZenError send(gsl::span<const std::byte> data);
-        std::optional<std::vector<std::byte>> tryToGetReceivedData();
 
         bool equals(std::string_view address) const;
 
@@ -41,18 +49,21 @@ namespace zen
 
     private:
         void reset();
+        void run() override;
 
-        LockingQueue<std::vector<std::byte>> m_queue;
+        QBluetoothAddress m_address;
+        std::unique_ptr<QLowEnergyController> m_controller;
 
-        QLowEnergyController m_controller;
-        QLowEnergyCharacteristic m_characteristic;
-        QLowEnergyDescriptor m_configDescriptor;
+        std::unique_ptr<QLowEnergyCharacteristic> m_characteristic;
+        std::unique_ptr<QLowEnergyDescriptor> m_configDescriptor;
         std::unique_ptr<QLowEnergyService> m_service;
 
-        ThreadFence m_fence;
+        Owner<std::vector<std::byte>> m_buffer;
+        Owner<std::optional<std::promise<async_read_value_t>>> m_promise;
 
-        std::atomic_bool m_disconnected;
-        ZenSensorInitError m_error;
+        ThreadFence m_fence;
+        std::atomic_bool m_connected;
+        ZenSensorInitError m_initError;
     };
 }
 

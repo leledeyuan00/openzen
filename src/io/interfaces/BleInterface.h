@@ -15,7 +15,7 @@ namespace zen
     {
     public:
         BleInterface(IIoDataSubscriber& subscriber, std::unique_ptr<BleDeviceHandler> handler) noexcept;
-        ~BleInterface() = default;
+        ~BleInterface();
 
         /** Send data to IO interface */
         ZenError send(gsl::span<const std::byte> data) noexcept override;
@@ -40,7 +40,7 @@ namespace zen
 
         std::unique_ptr<BleDeviceHandler> m_handler;
         std::atomic_bool m_terminate;
-        std::thread m_pollingThread;
+        std::thread m_ioReader;
     };
 }
 
