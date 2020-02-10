@@ -1,8 +1,15 @@
 cmake_minimum_required(VERSION 3.10)
 project(OpenZen VERSION 0.1.0 LANGUAGES CXX;C)
 
+option(ZEN_USE_STATIC_LIBS "Whether to compile OpenZen as a static library" OFF)
+option(ZEN_STATIC_LINK_LIBCXX "Option to statically link libstdc++ to be portable to older systems (Linux only)" OFF)
+option(ZEN_BLUETOOTH "Compile OpenZen with bluetooth support" ON)
+option(ZEN_NETWORK "Compile OpenZen with support for network streaming of measurement data" OFF)
+option(ZEN_CSHARP "Compile C# bindings for OpenZen" ON)
+option(ZEN_INSTALL "Generate the install target for OpenZen." OFF)
+
 # Global compile options which also affect the externals
-if (MSVC)
+if (MSVC AND NOT ${ZEN_USE_STATIC_LIBS})
     # make sure we link with the static runtime libraries
     # and have no dependencies on VC++ studio DLLs during runtime
     # We don't have any C++ exposed, so the C++ compatiblity
@@ -23,13 +30,6 @@ if (MSVC)
     add_definitions(-D_WIN32_WINNT=0x0601)
     add_definitions(-D_WINVER=0x0601)
 endif()
-
-option(ZEN_USE_STATIC_LIBS "Whether to compile OpenZen as a static library" OFF)
-option(ZEN_STATIC_LINK_LIBCXX "Option to statically link libstdc++ to be portable to older systems (Linux only)" OFF)
-option(ZEN_BLUETOOTH "Compile OpenZen with bluetooth support" ON)
-option(ZEN_NETWORK "Compile OpenZen with support for network streaming of measurement data" OFF)
-option(ZEN_CSHARP "Compile C# bindings for OpenZen" ON)
-option(ZEN_INSTALL "Generate the install target for OpenZen." OFF)
 
 
 # Enable this line and set it to the correct Qt installation path if you want to compile
