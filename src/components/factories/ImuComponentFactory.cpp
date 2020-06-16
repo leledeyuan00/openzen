@@ -83,8 +83,9 @@ namespace zen
                 properties->setOutputDataBitset(*bitset);
 
                 bool useSecondGyroAsPrimary = specialOptions & SpecialOptions_SecondGyroIsPrimary;
+                bool dontStream = specialOptions & SpecialOptions_DontStartStreaming;
 
-                return std::make_unique<ImuIg1Component>(std::move(properties), communicator, version, useSecondGyroAsPrimary);
+                return std::make_unique<ImuIg1Component>(std::move(properties), communicator, version, useSecondGyroAsPrimary, dontStream);
             }
             else
             {

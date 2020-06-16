@@ -34,11 +34,12 @@ namespace zen
     }
 
     ImuIg1Component::ImuIg1Component(std::unique_ptr<ISensorProperties> properties, SyncedModbusCommunicator& communicator, unsigned int,
-        bool secondGyroIsPrimary) noexcept
+        bool secondGyroIsPrimary, bool dontStartStreaming) noexcept
         : SensorComponent(std::move(properties))
         , m_cache{}
         , m_communicator(communicator)
         , m_secondGyroIsPrimary(secondGyroIsPrimary)
+        , m_dontStartStreaming(dontStartStreaming)
     {}
 
     nonstd::expected<bool, ZenError> ImuIg1Component::readScalarIfAvailable(ZenProperty_t checkProperty, gsl::span<const std::byte>& data, float * targetArray) const {
@@ -153,9 +154,11 @@ namespace zen
             }
         }*/
 
-        // Once setup is done, reset to streaming
-        if (ZenError_None != m_properties->setBool(ZenImuProperty_StreamData, true))
-            return ZenSensorInitError_RetrieveFailed;
+        if (!m_dontStartStreaming) {
+            // Once setup is done, reset to streaming
+            if (ZenError_None != m_properties->setBool(ZenImuProperty_StreamData, true))
+                return ZenSensorInitError_RetrieveFailed;
+        }
 
         return ZenSensorInitError_None;
     }

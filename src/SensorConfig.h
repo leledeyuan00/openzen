@@ -23,7 +23,10 @@ enum SpecialOptions {
     // The second Gyro value (in new IG1 protocol version) is the primary one
     // which should be reported to the user.
     // This is the case for LPMS-BE1 sensor
-    SpecialOptions_SecondGyroIsPrimary = 1ul << 0
+    SpecialOptions_SecondGyroIsPrimary = 1ul << 0,
+
+    // Don't start streaming automatically
+    SpecialOptions_DontStartStreaming = 1ul << 1
 };
 
 struct ComponentConfig
