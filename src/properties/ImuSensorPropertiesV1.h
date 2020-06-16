@@ -30,8 +30,8 @@ namespace zen
         {
             switch (command)
             {
-            /* case ZenImuProperty_PollSensorData:
-                return EDevicePropertyV1::GetRawSensorData; */
+            case ZenImuProperty_PollSensorData:
+                return EDevicePropertyV1::GetRawImuSensorData;
 
             case ZenImuProperty_CalibrateGyro:
                 return EDevicePropertyV1::StartGyroCalibration;
