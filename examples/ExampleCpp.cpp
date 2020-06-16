@@ -33,7 +33,7 @@ int main(int argc, char* argv[])
     }
 
     // connect to sensor on IO System by the sensor name
-    auto sensorPair = client.obtainSensorByName("SiUsb", "lpmscu2000573");
+    auto sensorPair = client.obtainSensorByName("LinuxDevice", "IG1232000389");
     auto& obtainError = sensorPair.first;
     auto& sensor = sensorPair.second;
     if (obtainError)
@@ -54,6 +54,13 @@ int main(int argc, char* argv[])
         client.close();
         return ZenError_WrongSensorType;
     }
+
+    // disable streaming
+    imu.setBoolProperty(ZenImuProperty_StreamData, false);
+
+    imu.executeProperty(ZenImuProperty_PollSensorData);
+    imu.executeProperty(ZenImuProperty_PollSensorData);
+    imu.executeProperty(ZenImuProperty_PollSensorData);
 
     // readout up to 200 samples from the IMU
     for (int i = 0; i < 200; i++) {
