@@ -9,6 +9,7 @@
 //===========================================================================//
 
 #include "io/interfaces/posix/PosixDeviceInterface.h"
+#include "utility/posix/Gpio.h"
 
 #include "utility/Finally.h"
 
@@ -21,6 +22,9 @@
 #endif
 #include <termios.h>
 #include <unistd.h>
+#include <thread>
+#include <string_view>
+#include <chrono>
 
 #include "spdlog/spdlog.h"
 
@@ -43,18 +47,38 @@ namespace zen
 
         m_pollingThread.join();
 
+        // close Gpio port if we used it
+        if (m_ctrlGpio > -1) {
+            Gpio::gpioUnexport(m_ctrlGpio);
+        }
+
         ::close(m_fdRead);
         ::close(m_fdWrite);
     }
 
+    void PosixDeviceInterfaceImpl::setGpioSettings(unsigned int ctrlGpio, unsigned int ctrlGpioToggleWaitMs) {
+        m_ctrlGpio = ctrlGpio;
+        m_ctrlGpioToggleWaitMs = ctrlGpioToggleWaitMs;
+    }
+
     ZenError PosixDeviceInterfaceImpl::send(gsl::span<const std::byte> data) noexcept
     {
+        if(m_ctrlGpio > -1) {
+            Gpio::gpioSetValue(m_ctrlGpio, 1); //TX
+            std::this_thread::sleep_for(std::chrono::milliseconds(m_ctrlGpioToggleWaitMs));//nanoseconds
+        }
+
         const auto res = ::write(m_fdWrite, data.data(), data.size());
         if (res == -1)
             return ZenError_Io_SendFailed;
 
         if (res != data.size())
             return ZenError_Io_SendFailed;
+
+        if(m_ctrlGpio > -1){
+            std::this_thread::sleep_for(std::chrono::milliseconds(m_ctrlGpioToggleWaitMs));//nanoseconds
+            Gpio::gpioSetValue(m_ctrlGpio, 0); //RX
+        }
 
         return ZenError_None;
     }

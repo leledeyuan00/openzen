@@ -13,11 +13,13 @@
 #include "io/systems/linux/LinuxDeviceSystem.h"
 
 #include "io/interfaces/posix/PosixDeviceInterface.h"
+#include "utility/posix/Gpio.h"
 
 #include <spdlog/spdlog.h>
 
 #include <cstring>
 
+#include <optional>
 #include <fcntl.h>
 #include <termios.h>
 #include <unistd.h>
@@ -97,19 +99,54 @@ namespace zen
             serialNumberConnectTo = std::string(desc.identifier);
         }
 
-        const auto ttyDevices = LinuxDeviceQuery::getDeviceFileForSiLabsSerial(serialNumberConnectTo);
+        // check if we got a serial device name directly and we don't need to do any lookup
+        std::string ttyDevice = "";
+        std::optional<std::pair<int, int>> gpioPinAndWait;
 
-        if (ttyDevices.size() == 0) {
-            spdlog::error("Cannot find USB sensor with serial number {0}", serialNumberConnectTo);
-            return nonstd::make_unexpected(ZenSensorInitError_InvalidAddress);
+        if (serialNumberConnectTo.size() > 0) {
+            if (serialNumberConnectTo[0] == '/') {
+                // check if we have to use gpio half-duplex
+                std::vector<std::string> ioParameters;
+                std::istringstream streamSerialNumber (serialNumberConnectTo);
+                std::string oneLine;
+                while (std::getline(streamSerialNumber, oneLine, ':')) {
+                    ioParameters.push_back(oneLine);
+                }
+
+                if (ioParameters.size() == 3) {
+                    ttyDevice = ioParameters[0];
+                    int gpioToUse = std::atoi(ioParameters[1].c_str());
+                    int gpioToggleWait = std::atoi(ioParameters[2].c_str());
+
+                    gpioPinAndWait = {gpioToUse, gpioToggleWait};
+
+                    spdlog::info("Will connect in half duplex mode to serial device {0} with gpio {1} and toggle wait {2} milliseconds",
+                        ttyDevice, gpioToUse, gpioToggleWait);
+                }
+                else if (ioParameters.size() == 1) {
+                    spdlog::info("Will connect directly to serial device {0}", serialNumberConnectTo);
+                    ttyDevice = serialNumberConnectTo;
+                } else {
+                     spdlog::error("Cannot parse serial number for posix port: {0}", serialNumberConnectTo);
+                }
+            }
         }
 
-        if (ttyDevices.size() > 1) {
-            spdlog::error("Found multiple sensors with serial number {0}. Cannot uniquely connect to sensor",
-                serialNumberConnectTo);
-        }
+        if (ttyDevice.size() == 0) {
+            const auto ttyDevices = LinuxDeviceQuery::getDeviceFileForSiLabsSerial(serialNumberConnectTo);
 
-        const auto ttyDevice = ttyDevices[0];
+            if (ttyDevices.size() == 0) {
+                spdlog::error("Cannot find USB sensor with serial number {0}", serialNumberConnectTo);
+                return nonstd::make_unexpected(ZenSensorInitError_InvalidAddress);
+            }
+
+            if (ttyDevices.size() > 1) {
+                spdlog::error("Found multiple sensors with serial number {0}. Cannot uniquely connect to sensor",
+                    serialNumberConnectTo);
+            }
+
+            ttyDevice = ttyDevices[0];
+        }
 
         spdlog::info("Opening file {} for sensor communication", ttyDevice);
         const int fdRead = ::open(ttyDevice.data(), O_RDONLY | O_NOCTTY | O_SYNC);
@@ -119,7 +156,19 @@ namespace zen
             return nonstd::make_unexpected(ZenSensorInitError_InvalidAddress);
         }
         
+        // open gpio if needed
+        if (gpioPinAndWait.has_value()) {
+            Gpio::gpioExport(gpioPinAndWait->first);
+            Gpio::gpioSetDirection(gpioPinAndWait->first, 1);
+            Gpio::gpioSetValue(gpioPinAndWait->first, 1); //TX
+            spdlog::info("Gpio pin {} configured", gpioPinAndWait->first);
+        }
+
         auto ioInterface = std::make_unique<PosixDeviceInterface<LinuxDeviceSystem>>(subscriber, ttyDevice, fdRead, fdWrite);
+
+        if (gpioPinAndWait.has_value()) {
+            ioInterface->setGpioSettings(gpioPinAndWait->first, gpioPinAndWait->second);
+        }
 
         if (ZenSensorInitError error = setupFD(fdRead); error != ZenSensorInitError_None)
             return nonstd::make_unexpected(error);

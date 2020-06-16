@@ -47,6 +47,8 @@ namespace zen
         /** Returns whether the IO interface equals the sensor description */
         bool equals(const ZenSensorDesc& desc) const noexcept override;
 
+        void setGpioSettings(unsigned int ctrlGpio, unsigned int ctrlGpioToggleWaitMs);
+
     private:
         int run();
 
@@ -54,6 +56,12 @@ namespace zen
 
         std::atomic_bool m_terminate;
         std::thread m_pollingThread;
+
+        // RS485 Settings
+
+        /** control pin to toggle for half-duplex sending */
+        int m_ctrlGpio = -1;
+        unsigned int m_ctrlGpioToggleWaitMs;
 
     protected:
         int m_fdRead, m_fdWrite;
