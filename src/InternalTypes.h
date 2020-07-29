@@ -231,4 +231,38 @@ enum class EDevicePropertyV1 : DeviceProperty_t
     SetRtkCorrection = 166,                // void
 };
 
+// NAV2 device commands
+// commands referenced in this document
+// https://lp-research.com/wp-content/uploads/2019/09/LpmsIG1-seriesReferenceManual20190828.pdf
+enum class EDevicePropertyVN : DeviceProperty_t
+{
+    Ack = 0,
+    Nack = 1,
+
+    GetFirmwareVersion = 4,
+    GetHardwareVersion = 5,
+    GetSerialNumber = 6,
+
+    GetConfig = 7,
+    GetStatus = 8,
+
+    GotoCommandMode = 9,
+    GotoStreamMode = 10,
+
+    GetSensorData = 11,
+    GetStreamFreq = 18,
+    SetStreamFreq = 19,
+    GetUartBaudrate = 20,
+    SetUartBaudrate = 21,
+    ResetBias = 23,
+    ResetHeading = 24,
+    ResetSensor = 25,
+
+    Set360Output = 14,
+    Set180Output = 15,
+
+    EnableLed = 26,
+    DisableLed = 27,
+};
+
 #endif

@@ -54,6 +54,14 @@ namespace zen
       }
     });
 
+      m_sensorConfigs.push_back({ {"LPNAV2-0.0.5"},
+      {2,
+        {
+            ComponentConfig{2, g_zenSensorType_Imu}
+        }
+       }
+     });
+
       // match every other legacy sensor
       m_sensorConfigs.push_back( { {"*"},
       {0,
@@ -78,7 +86,9 @@ namespace zen
             m_terminated = false;
             SPDLOG_DEBUG("Attempting to set sensor in command mode for connection negotiaton");
             // disable streaming during connection negotiation, command same for legacy and Ig1
-            if (ZenError_None != communicator.send(0, uint8_t(EDevicePropertyV0::SetCommandMode), gsl::span<std::byte>()))
+            if (//ZenError_None != communicator.send(0, uint8_t(EDevicePropertyV0::SetCommandMode), gsl::span<std::byte>())
+                ZenError_None != communicator.send(0, uint8_t(EDevicePropertyVN::GotoCommandMode), gsl::span<std::byte>())
+                )
             {
                 spdlog::error("Cannot set sensor in command mode");
                 return nonstd::make_unexpected(ZenSensorInitError_SendFailed);
@@ -121,7 +131,18 @@ namespace zen
         }
 
         m_terminated = false;
-        if (!m_isLegacy) {
+        if (m_isLegacy) {
+            if (ZenError_None != communicator.send(0, uint8_t(EDevicePropertyVN::GetFirmwareVersion), gsl::span<std::byte>()))
+            {
+                spdlog::error("Cannot load sensor model from NAV2");
+                return nonstd::make_unexpected(ZenSensorInitError_SendFailed);
+            }
+            {
+                std::unique_lock<std::mutex> lock(m_mutex);
+                m_cv.wait_for(lock, IO_TIMEOUT, [this]() { return m_terminated; });
+            }
+        }
+        else {
             if (ZenError_None != communicator.send(0, uint8_t(EDevicePropertyV1::GetSensorModel), gsl::span<std::byte>()))
             {
                 // command not supported by sensors except ig1, in this case assume its not an ig1
@@ -132,8 +153,8 @@ namespace zen
                 std::unique_lock<std::mutex> lock(m_mutex);
                 m_cv.wait_for(lock, IO_TIMEOUT, [this]() { return m_terminated; });
             }
-        }
-
+         }
+            
         if (m_deviceName) {
             SPDLOG_DEBUG("Device name from Ig1 protocol: {0}", *m_deviceName);
         }
@@ -193,7 +214,8 @@ namespace zen
         if ((function == ZenProtocolFunction_Handshake) ||
             (function == uint8_t(EDevicePropertyV1::Ack)) ||
             (function == uint8_t(EDevicePropertyV1::GetFirmwareInfo)) ||
-            (function == uint8_t(EDevicePropertyV1::GetSensorModel))) {
+            (function == uint8_t(EDevicePropertyV1::GetSensorModel))  ||
+            (function == uint8_t(EDevicePropertyVN::GetFirmwareVersion))) {
             // fine, thats a package we can use during the connection negotiation
         }
         else {
@@ -229,6 +251,15 @@ namespace zen
             // device name can have some trailing zeros
             name = util::right_trim(name);
             SPDLOG_DEBUG("ConnectionNegotiator received sensor model {0}", name);
+            m_deviceName = name;
+            return ZenError_None;
+        }
+
+        if (function == uint8_t(EDevicePropertyVN::GetFirmwareVersion)) {
+            auto name = std::string(reinterpret_cast<char const*>(data.data()), data.size());
+            // device name can have some trailing zeros
+            name = util::right_trim(name);
+            SPDLOG_DEBUG("ConnectionNegotiator received FirmwareVersion {0}", name);
             m_deviceName = name;
             return ZenError_None;
         }

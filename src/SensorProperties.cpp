@@ -16,6 +16,7 @@
 
 #include "properties/CorePropertyRulesV1.h"
 #include "properties/ImuPropertyRulesV1.h"
+#include "properties/ImuPropertyRulesVN.h"
 
 namespace zen
 {
@@ -239,6 +240,7 @@ namespace zen
 
     template class SensorProperties<CorePropertyRulesV1>;
     template class SensorProperties<ImuPropertyRulesV1>;
+    template class SensorProperties<ImuPropertyRulesVN>;
 
     namespace properties
     {

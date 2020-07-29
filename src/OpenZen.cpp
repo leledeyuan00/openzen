@@ -50,7 +50,7 @@ namespace
     {
         return std::accumulate(components.cbegin(), components.cend(), static_cast<size_t>(0), [=](size_t count, const auto& component) {
             return component->type() == type ? count + 1 : count;
-        });
+            });
     }
 }
 

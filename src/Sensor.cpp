@@ -28,9 +28,11 @@
 #include "io/IoManager.h"
 #include "properties/BaseSensorPropertiesV0.h"
 #include "properties/BaseSensorPropertiesV1.h"
+#include "properties/BaseSensorPropertiesVN.h"
 #include "properties/CorePropertyRulesV1.h"
 #include "properties/LegacyCoreProperties.h"
 #include "properties/Ig1CoreProperties.h"
+#include "properties/Nav2CoreProperties.h"
 #include "utility/Finally.h"
 
 namespace zen
@@ -83,6 +85,8 @@ namespace zen
                 return std::make_unique<modbus::LpFrameFactory>();
             else if (version == 1)
                 return std::make_unique<modbus::LpFrameFactory>();
+            else if (version == 2)
+                return std::make_unique<modbus::LpSimpleFrameFactory>();
 
             return std::make_unique<modbus::RTUFrameFactory>();
         }
@@ -93,6 +97,8 @@ namespace zen
                 return std::make_unique<modbus::LpFrameParser>();
             if (version == 1)
                 return std::make_unique<modbus::LpFrameParser>();
+            else if (version == 2)
+                return std::make_unique<modbus::LpSimpleFrameParser>();
 
             return std::make_unique<modbus::RTUFrameParser>();
         }
@@ -227,7 +233,7 @@ namespace zen
                 m_components.push_back(std::move(*component));
             }
 
-            if ((m_config.version == 0) || (m_config.version == 1)) {
+            if ((m_config.version == 0) || (m_config.version == 1) || (m_config.version == 2)) {
                 m_initialized = true;
             }
 
@@ -243,6 +249,8 @@ namespace zen
                 m_properties = std::make_unique<LegacyCoreProperties>(*m_communicator, *m_components[0]->properties());
             else if (m_config.version == 1)
                 m_properties = std::make_unique<Ig1CoreProperties>(*m_communicator, *m_components[0]->properties());
+            else if (m_config.version == 2)
+                m_properties = std::make_unique<Nav2CoreProperties>(*m_communicator, *m_components[0]->properties());
             else if (auto properties = make_properties(0, m_config.version, *m_communicator))
                 m_properties = std::move(properties);
             else
@@ -487,6 +495,60 @@ namespace zen
                     if (m_initialized) {
                         return m_components[0]->processData(function, data);
                     } else {
+                        return ZenError_None;
+                    }
+                }
+            }
+        }
+        else if (m_config.version == 2) {
+            if (auto optInternal = base::vn::internal::map(function))
+            {
+                switch (*optInternal)
+                {
+                case EDevicePropertyInternal::Ack:
+                    return m_communicator->publishAck(ZenSensorProperty_Invalid, ZenError_None);
+
+                case EDevicePropertyInternal::Nack:
+                    return m_communicator->publishAck(ZenSensorProperty_Invalid, ZenError_FW_FunctionFailed);
+
+                    // this entry is used to forward the OutputDataBitset for IMU and GPS while
+                    // the component is not created yet.
+                case EDevicePropertyInternal::Config:
+                    if (data.size() != sizeof(uint32_t))
+                        return ZenError_Io_MsgCorrupt;
+                    return m_communicator->publishResult(static_cast<ZenProperty_t>(EDevicePropertyInternal::Config),
+                        ZenError_None, *reinterpret_cast<const uint32_t*>(data.data()));
+
+                default:
+                    return ZenError_Io_UnsupportedFunction;
+                }
+            }
+            else
+            {
+                const auto property = static_cast<EDevicePropertyVN>(function);
+                switch (property)
+                {
+                case EDevicePropertyVN::GetSerialNumber:
+                case EDevicePropertyVN::GetStatus:
+                case EDevicePropertyVN::GetFirmwareVersion:
+                    return m_communicator->publishArray(function, ZenError_None, gsl::make_span(reinterpret_cast<const std::byte*>(data.data()), data.size()));
+
+                case EDevicePropertyVN::GetSensorData:
+                    if (m_initialized)
+                    {
+                        if (auto eventData = m_components[0]->processEventData(ZenImuEvent_Sample, data))
+                            publishEvent({ ZenImuEvent_Sample, {m_token}, {1}, std::move(*eventData) });
+                        else
+                            return eventData.error();
+                    }
+                    return ZenError_None;
+
+                default:
+                    // check if the components have been created at this point !
+                    if (m_initialized) {
+                        return m_components[0]->processData(function, data);
+                    }
+                    else {
                         return ZenError_None;
                     }
                 }

@@ -480,6 +480,7 @@ typedef enum EZenSensorProperty
     ZenSensorProperty_DeviceName = 1000,         // byte[16]
     ZenSensorProperty_FirmwareInfo,              // byte[16]
     ZenSensorProperty_FirmwareVersion,           // int[3]
+    ZenSensorProperty_HardwareVersion,           // byte[16]
     ZenSensorProperty_SerialNumber,              // byte[24]
     ZenSensorProperty_RestoreFactorySettings,    // void
     ZenSensorProperty_StoreSettingsInFlash,      // void
@@ -567,6 +568,13 @@ typedef enum EZenImuProperty
     ZenImuProperty_OutputGyr0AlignCalib,         // bool
     ZenImuProperty_OutputGyr1AlignCalib,         // bool
     ZenImuProperty_OutputMagCalib,               // bool
+
+    /* Nav2 properties*/
+    ZenImuProperty_OutputRange,                  //int[]
+    ZenImuProperty_LED,                          //bool
+    ZenImuProperty_ResetImu,                     //void
+    ZenImuProperty_Config,                       //int32
+    ZenImuProperty_Status,                       //int32
 
     /* CAN bus properties */
     ZenImuProperty_CanChannelMode,

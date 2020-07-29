@@ -14,13 +14,16 @@
 
 #include "components/ImuComponent.h"
 #include "components/ImuIg1Component.h"
+#include "components/ImuNav2Component.h"
 
 #include "InternalTypes.h"
 #include "SensorProperties.h"
 #include "properties/ImuPropertyRulesV1.h"
 #include "properties/ImuPropertyRulesV2.h"
+#include "properties/ImuPropertyRulesVN.h"
 #include "properties/Ig1ImuProperties.h"
 #include "properties/LegacyImuProperties.h"
+#include "properties/Nav2ImuProperties.h"
 
 namespace zen
 {
@@ -30,6 +33,9 @@ namespace zen
         {
         case 1:
             return std::make_unique<SensorProperties<ImuPropertyRulesV1>>(id, communicator);
+
+        case 2:
+            return std::make_unique<SensorProperties<ImuPropertyRulesVN>>(id, communicator);
 
         default:
             return nullptr;
@@ -54,7 +60,7 @@ namespace zen
                 SPDLOG_DEBUG("Cannot disable streaming of legacy sensor");
                 return nonstd::make_unexpected(ZenSensorInitError_RetrieveFailed);
             }
-
+            
             if (auto bitset = communicator.sendAndWaitForResult<uint32_t>(0u, static_cast<DeviceProperty_t>(EDevicePropertyInternal::Config),
                 static_cast<ZenProperty_t>(EDevicePropertyInternal::Config), {}))
             {
@@ -90,6 +96,19 @@ namespace zen
             {
                 return nonstd::make_unexpected(ZenSensorInitError_RetrieveFailed);
             }
+        }
+        else if (version == 2) {
+            auto properties = std::make_unique<Nav2ImuProperties>(communicator);
+
+            // Initialize to non-streaming to retrieve the config bitset
+            if (ZenError_None != properties->setBool(ZenImuProperty_StreamData, false)) {
+                SPDLOG_DEBUG("Cannot disable streaming of Nav2 sensor");
+                return nonstd::make_unexpected(ZenSensorInitError_RetrieveFailed);
+            }
+
+            properties->setOutputDataBitset(7169);//1110000000001 output aRaw, w, r, q
+            return std::make_unique<ImuNav2Component>(std::move(properties), communicator, version);
+
         }
 
         if (auto properties = make_properties(version, id, communicator))

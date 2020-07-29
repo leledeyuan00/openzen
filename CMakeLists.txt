@@ -171,6 +171,8 @@ set(components_sources
     src/components/ImuComponent.h
     src/components/ImuIg1Component.cpp
     src/components/ImuIg1Component.h
+    src/components/ImuNav2Component.cpp
+    src/components/ImuNav2Component.h
     src/components/GnssComponent.cpp
     src/components/GnssComponent.h
     src/components/SensorParsingUtil.h
@@ -214,18 +216,23 @@ set(properties_sources
     src/properties/CorePropertyRulesV1.h
     src/properties/ImuPropertyRulesV1.h
     src/properties/ImuPropertyRulesV2.h
+    src/properties/ImuPropertyRulesVN.h
     src/properties/ImuSensorPropertiesV0.h
     src/properties/ImuSensorPropertiesV1.h
     src/properties/LegacyCoreProperties.cpp
     src/properties/LegacyCoreProperties.h
     src/properties/Ig1CoreProperties.cpp
     src/properties/Ig1CoreProperties.h
+    src/properties/Nav2CoreProperties.cpp
+    src/properties/Nav2CoreProperties.h
     src/properties/LegacyImuProperties.cpp
     src/properties/LegacyImuProperties.h
     src/properties/Ig1ImuProperties.cpp
     src/properties/Ig1ImuProperties.h
     src/properties/Ig1GnssProperties.cpp
     src/properties/Ig1GnssProperties.h
+    src/properties/Nav2ImuProperties.cpp
+    src/properties/Nav2ImuProperties.h
 )
 
 set(utility_sources

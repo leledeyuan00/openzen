@@ -96,6 +96,29 @@ namespace
         return total;
     }
 
+    uint8_t lrcLpSimple(uint8_t function, const std::byte* data, uint8_t length) noexcept
+    {
+        uint8_t total = function;
+        total += length;
+
+        for (auto i = 0; i < length; ++i)
+            total += std::to_integer<uint8_t>(data[i]);
+
+        return total;
+    }
+
+    uint8_t lrcLpSimple(uint8_t index, uint8_t function, const std::byte* data, uint8_t length) noexcept
+    {
+        uint8_t total = index;
+        total += function;
+        total += length;
+
+        for (auto i = 0; i < length; ++i)
+            total += std::to_integer<uint8_t>(data[i]);
+
+        return total;
+    }
+
     uint8_t leastSigHex(uint8_t byte) noexcept
     {
         return byte & 0b00001111;
@@ -340,12 +363,40 @@ namespace zen::modbus
 
         return frame;
     }
+    
+    std::vector<std::byte> LpSimpleFrameFactory::makeFrame(uint8_t address, uint8_t function, const std::byte* data, uint8_t length) const
+    {
+        constexpr uint8_t WRAPPER_SIZE = 6; // 1 (start) + 1 (function) + 1 (length) + 1 (LRC) + 2 (end)
+        std::vector<std::byte> frame(WRAPPER_SIZE + 2 + length);
+
+        frame[0] = std::byte(0x3a);
+        frame[1] = std::byte(function);
+        frame[2] = std::byte(length);
+        std::copy(data, data + length, &frame[3]);
+
+        const uint8_t checksum = lrcLpSimple(function, data, length);
+        frame[3 + length] = std::byte(checksum);
+        frame[4 + length] = std::byte(0x0d);
+        frame[5 + length] = std::byte(0x0a);
+
+        return frame;
+    }
 
     LpFrameParser::LpFrameParser()
         : m_state(LpFrameParseState::Start)
     {}
+    
+    LpSimpleFrameParser::LpSimpleFrameParser()
+        : m_state(LpFrameParseState::Start)
+    {}
 
     void LpFrameParser::reset()
+    {
+        IFrameParser::reset();
+        m_state = LpFrameParseState::Start;
+    }
+    
+    void LpSimpleFrameParser::reset()
     {
         IFrameParser::reset();
         m_state = LpFrameParseState::Start;
@@ -407,6 +458,75 @@ namespace zen::modbus
 
             case LpFrameParseState::Check2:
                 if (combine(std::to_integer<uint8_t>(m_buffer), std::to_integer<uint8_t>(data[0])) != lrcLp(m_frame.address, m_frame.function, m_frame.data.data(), m_length))
+                    return FrameParseError_ChecksumInvalid;
+
+                m_state = LpFrameParseState::End1;
+                break;
+
+            case LpFrameParseState::End1:
+                if (data[0] != std::byte(0x0d))
+                    return FrameParseError_ExpectedEnd;
+
+                m_state = LpFrameParseState::End2;
+                break;
+
+            case LpFrameParseState::End2:
+                if (data[0] != std::byte(0x0a))
+                    return FrameParseError_ExpectedEnd;
+
+                m_state = LpFrameParseState::Finished;
+                data = data.subspan(1);
+                return FrameParseError_None;
+
+            case LpFrameParseState::Finished:
+                return FrameParseError_Finished;
+
+            default:
+                return FrameParseError_UnexpectedCharacter;
+            }
+
+            data = data.subspan(1);
+        }
+
+        return FrameParseError_None;
+    }
+    
+    FrameParseError LpSimpleFrameParser::parse(gsl::span<const std::byte>& data)
+    {
+        while (!data.empty())
+        {
+            switch (m_state)
+            {
+            case LpFrameParseState::Start:
+                if (data[0] != std::byte(0x3a))
+                    return FrameParseError_ExpectedStart;
+
+                m_state = LpFrameParseState::Function2;
+                break;
+
+            case LpFrameParseState::Function2:
+                m_frame.function = std::to_integer<uint8_t>(data[0]);
+                m_state = LpFrameParseState::Index2;
+                break;
+
+            case LpFrameParseState::Index2:
+                m_frame.address = 0x00;//There are not exist address in NAV2 so fill with 0.
+                m_frame.index = std::to_integer<uint8_t>(data[0]);//There are not exist address in NAV2 but index is exist.
+                m_state = LpFrameParseState::Length2;
+                break;
+
+            case LpFrameParseState::Length2:
+                m_length = std::to_integer<uint8_t>(data[0]);
+                m_state = m_length != 0 ? LpFrameParseState::Data : LpFrameParseState::Check2;
+                break;
+
+            case LpFrameParseState::Data:
+                m_frame.data.emplace_back(data[0]);
+                m_state = m_frame.data.size() == m_length ? LpFrameParseState::Check2 : LpFrameParseState::Data;
+                break;
+
+            case LpFrameParseState::Check2:
+                if (std::to_integer<uint8_t>(data[0]) != lrcLpSimple(m_frame.index, m_frame.function, m_frame.data.data(), m_length))
                     return FrameParseError_ChecksumInvalid;
 
                 m_state = LpFrameParseState::End1;

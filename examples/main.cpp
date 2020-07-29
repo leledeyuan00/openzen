@@ -91,29 +91,29 @@ void pollLoop(std::reference_wrapper<ZenClient> client)
                 switch (event.eventType)
                 {
                 case ZenGnssEvent_Sample:
-                        std::cout << "Event type: " << event.eventType << std::endl;
-                        std::cout << "> Event component: " << uint32_t(event.component.handle) << std::endl;
-                        std::cout << "> GPS Fix: \t = " << event.data.gnssData.fixType << std::endl;
-                        std::cout << "> Longitude: \t = " << event.data.gnssData.longitude
-                            << "   Latitude: \t = " << event.data.gnssData.latitude << std::endl;
-                        std::cout << " > GPS Time " << int(event.data.gnssData.year) << "/"
-                            << int(event.data.gnssData.month) << "/"
-                            << int(event.data.gnssData.day) << " "
-                            << int(event.data.gnssData.hour) << ":"
-                            << int(event.data.gnssData.minute) << ":"
-                            << int(event.data.gnssData.second) << " UTC" << std::endl;
+                    std::cout << "Event type: " << event.eventType << std::endl;
+                    std::cout << "> Event component: " << uint32_t(event.component.handle) << std::endl;
+                    std::cout << "> GPS Fix: \t = " << event.data.gnssData.fixType << std::endl;
+                    std::cout << "> Longitude: \t = " << event.data.gnssData.longitude
+                        << "   Latitude: \t = " << event.data.gnssData.latitude << std::endl;
+                    std::cout << " > GPS Time " << int(event.data.gnssData.year) << "/"
+                        << int(event.data.gnssData.month) << "/"
+                        << int(event.data.gnssData.day) << " "
+                        << int(event.data.gnssData.hour) << ":"
+                        << int(event.data.gnssData.minute) << ":"
+                        << int(event.data.gnssData.second) << " UTC" << std::endl;
 
-                        if (event.data.gnssData.carrierPhaseSolution == ZenGnssFixCarrierPhaseSolution_None) {
-                            std::cout << " > RTK not used" << std::endl;
-                        }
-                        else if (event.data.gnssData.carrierPhaseSolution == ZenGnssFixCarrierPhaseSolution_FloatAmbiguities) {
-                            std::cout << " > RTK used with float ambiguities" << std::endl;
-                        }
-                        else if (event.data.gnssData.carrierPhaseSolution == ZenGnssFixCarrierPhaseSolution_FixedAmbiguities) {
-                            std::cout << " > RTK used with fixed ambiguities" << std::endl;
-                        }
+                    if (event.data.gnssData.carrierPhaseSolution == ZenGnssFixCarrierPhaseSolution_None) {
+                        std::cout << " > RTK not used" << std::endl;
+                    }
+                    else if (event.data.gnssData.carrierPhaseSolution == ZenGnssFixCarrierPhaseSolution_FloatAmbiguities) {
+                        std::cout << " > RTK used with float ambiguities" << std::endl;
+                    }
+                    else if (event.data.gnssData.carrierPhaseSolution == ZenGnssFixCarrierPhaseSolution_FixedAmbiguities) {
+                        std::cout << " > RTK used with fixed ambiguities" << std::endl;
+                    }
 
-                        break;
+                    break;
                 }
             }
         }

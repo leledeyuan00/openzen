@@ -25,6 +25,7 @@ namespace zen::modbus
         std::vector<std::byte> data;
         uint8_t address;
         uint8_t function;
+        uint8_t index;
     };
 
     typedef enum FrameParseError : uint8_t
@@ -156,6 +157,8 @@ namespace zen::modbus
         Start,
         Address1,
         Address2,
+        Index1,
+        Index2,
         Function1,
         Function2,
         Length1,
@@ -174,11 +177,32 @@ namespace zen::modbus
     {
         std::vector<std::byte> makeFrame(uint8_t address, uint8_t function, const std::byte* data, uint8_t length) const override;
     };
+    
+    class LpSimpleFrameFactory : public IFrameFactory
+    {
+        std::vector<std::byte> makeFrame(uint8_t address, uint8_t function, const std::byte* data, uint8_t length) const override;
+    };
 
     class LpFrameParser : public IFrameParser
     {
     public:
         LpFrameParser();
+
+        FrameParseError parse(gsl::span<const std::byte>& data) override;
+        void reset() override;
+
+        bool finished() const override { return m_state == LpFrameParseState::Finished; }
+
+    private:
+        LpFrameParseState m_state;
+        uint8_t m_length;
+        std::byte m_buffer;
+    };
+    
+    class LpSimpleFrameParser : public IFrameParser
+    {
+    public:
+        LpSimpleFrameParser();
 
         FrameParseError parse(gsl::span<const std::byte>& data) override;
         void reset() override;
