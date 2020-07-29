@@ -19,7 +19,7 @@
 
 namespace zen
 {
-    namespace
+    namespace Nav2
     {
         template <ZenProperty_t type>
         struct OutputDataFlag
@@ -249,6 +249,7 @@ template <> struct OutputDataFlag<ZenImuProperty_OutputLowPrecision>
 
     nonstd::expected<bool, ZenError> Nav2ImuProperties::getBool(ZenProperty_t property) noexcept
     {
+        using Nav2::getOutputDataFlag;
         if (property == ZenImuProperty_StreamData)
             return m_streaming;
         // this is a Int32 on the device side but treated as a bool in OpenZen
@@ -422,6 +423,7 @@ template <> struct OutputDataFlag<ZenImuProperty_OutputLowPrecision>
 
     ZenError Nav2ImuProperties::setBool(ZenProperty_t property, bool value) noexcept
     {
+        using Nav2::setOutputDataFlag;
         if (property == ZenImuProperty_StreamData)
         {
             if (m_streaming != value)

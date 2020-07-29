@@ -18,10 +18,6 @@
 #include "InternalTypes.h"
 #include "ZenTypes.h"
 
-#define GET_OR(x) isGetter ? (x) : EDevicePropertyVN::Ack
-#define SET_OR(x) isGetter ? EDevicePropertyVN::Ack : (x)
-#define GET_SET(x, y) isGetter ? (x) : (y)
-
 namespace zen
 {
     namespace imu::vn
@@ -49,31 +45,38 @@ namespace zen
 
         constexpr EDevicePropertyVN map(ZenProperty_t property, bool isGetter)
         {
+            const auto set_or = [isGetter](EDevicePropertyVN prop) {
+                return isGetter ? EDevicePropertyVN::Ack : prop;
+            };
+            const auto get_set = [isGetter](EDevicePropertyVN x, EDevicePropertyVN y) {
+                return isGetter ? x : y;
+            };
+
             switch (property)
             {
             case ZenImuProperty_SamplingRate:
-                return GET_SET(EDevicePropertyVN::GetStreamFreq,EDevicePropertyVN::SetStreamFreq);
+                return get_set(EDevicePropertyVN::GetStreamFreq,EDevicePropertyVN::SetStreamFreq);
 
             case ZenImuProperty_UartBaudRate:
-                return GET_SET(EDevicePropertyVN::GetUartBaudrate, EDevicePropertyVN::SetUartBaudrate);
+                return get_set(EDevicePropertyVN::GetUartBaudrate, EDevicePropertyVN::SetUartBaudrate);
 
             case ZenImuProperty_OutputRange:
-                return GET_SET(EDevicePropertyVN::Set180Output, EDevicePropertyVN::Set360Output);
+                return get_set(EDevicePropertyVN::Set180Output, EDevicePropertyVN::Set360Output);
 
             case ZenImuProperty_LED:
-                return GET_SET(EDevicePropertyVN::EnableLed, EDevicePropertyVN::DisableLed);
+                return get_set(EDevicePropertyVN::EnableLed, EDevicePropertyVN::DisableLed);
 
             case ZenImuProperty_StreamData:
-                return GET_OR(EDevicePropertyVN::GetSensorData);
+                return get_set(EDevicePropertyVN::GetSensorData, EDevicePropertyVN::Ack);
 
             case ZenImuProperty_PollSensorData:
-                return GET_OR(EDevicePropertyVN::GetSensorData);
+                return get_set(EDevicePropertyVN::GetSensorData, EDevicePropertyVN::Ack);
 
             case ZenImuProperty_Config:
-                return GET_OR(EDevicePropertyVN::GetConfig);
+                return get_set(EDevicePropertyVN::GetConfig, EDevicePropertyVN::Ack);
 
             case ZenImuProperty_Status:
-                return GET_OR(EDevicePropertyVN::GetStatus);
+                return get_set(EDevicePropertyVN::GetStatus, EDevicePropertyVN::Ack);
 
             default:
                 return EDevicePropertyVN::Ack;

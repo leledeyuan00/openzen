@@ -76,12 +76,19 @@ void pollLoop(std::reference_wrapper<ZenClient> client)
                     if (i++ % 100 == 0) {
                         std::cout << "Event type: " << event.eventType << std::endl;
                         std::cout << "> Event component: " << uint32_t(event.component.handle) << std::endl;
-                        std::cout << "> Acceleration: \t x = " << event.data.imuData.a[0]
-                            << "\t y = " << event.data.imuData.a[1]
-                            << "\t z = " << event.data.imuData.a[2] << std::endl;
-                        std::cout << "> Gyro: \t\t x = " << event.data.imuData.g[0]
-                            << "\t y = " << event.data.imuData.g[1]
-                            << "\t z = " << event.data.imuData.g[2] << std::endl;
+                        std::cout << "> Acceleration: \t x = " << event.data.imuData.aRaw[0]
+                            << "\t y = " << event.data.imuData.aRaw[1]
+                            << "\t z = " << event.data.imuData.aRaw[2] << std::endl;
+                        std::cout << "> Euler: \t\t x = " << event.data.imuData.r[0]
+                            << "\t y = " << event.data.imuData.r[1]
+                            << "\t z = " << event.data.imuData.r[2] << std::endl;
+                        std::cout << "> Quat: \t\t q0 = " << event.data.imuData.q[0]
+                            << "\t q1 = " << event.data.imuData.q[1]
+                            << "\t q2 = " << event.data.imuData.q[2]
+                            << "\t q3 = " << event.data.imuData.q[3] << std::endl;
+                        std::cout << "> AngularVel: \t\t x = " << event.data.imuData.w[0]
+                            << "\t y = " << event.data.imuData.w[1]
+                            << "\t z = " << event.data.imuData.w[2] << std::endl;
                     }
                     break;
                 }
@@ -170,7 +177,8 @@ int main(int argc, char *argv[])
     } while (idx >= g_discoveredSensors.size());
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 
-    auto sensorPair = client.obtainSensor(g_discoveredSensors[idx]);
+    //auto sensorPair = client.obtainSensor(g_discoveredSensors[idx]);
+    auto sensorPair = client.obtainSensorByName("WindowsDevice","COM3",115200);
     auto& obtainError = sensorPair.first;
     auto& sensor = sensorPair.second;
     if (obtainError)

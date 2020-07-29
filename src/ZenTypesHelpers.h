@@ -45,6 +45,7 @@ namespace zen
         vec3Zero(imuData.gRaw);
         vec3Zero(imuData.bRaw);
         vec3Zero(imuData.w);
+        vec3Zero(imuData.r);
         quatIdentity(imuData.q);
         mat3x3fIdentity(imuData.rotationM);
         mat3x3fIdentity(imuData.rotOffsetM);

@@ -17,10 +17,6 @@
 #include <array>
 #include <optional>
 
-#define GET_OR_VN(x) isGetter ? (x) : EDevicePropertyVN::Ack
-#define SET_OR_VN(x) isGetter ? EDevicePropertyVN::Ack : (x)
-#define GET_SET_VN(x, y) isGetter ? (x) : (y)
-
 namespace zen
 {
     namespace base::vn
@@ -50,25 +46,29 @@ namespace zen
 
         constexpr EDevicePropertyVN map(ZenProperty_t property, bool isGetter)
         {
+            const auto get_or = [isGetter](EDevicePropertyVN prop) {
+                return isGetter ? prop : EDevicePropertyVN::Ack;
+            };
+
             switch (property)
             {
             case ZenSensorProperty_DeviceName:
-                return GET_OR_VN(EDevicePropertyVN::GetFirmwareVersion);
+                return get_or(EDevicePropertyVN::GetFirmwareVersion);
 
             case ZenSensorProperty_FirmwareInfo:
-                return GET_OR_VN(EDevicePropertyVN::GetFirmwareVersion);
+                return get_or(EDevicePropertyVN::GetFirmwareVersion);
 
             case ZenSensorProperty_FirmwareVersion:
-                return GET_OR_VN(EDevicePropertyVN::GetFirmwareVersion);
+                return get_or(EDevicePropertyVN::GetFirmwareVersion);
 
             case ZenSensorProperty_HardwareVersion:
-                return GET_OR_VN(EDevicePropertyVN::GetHardwareVersion);
+                return get_or(EDevicePropertyVN::GetHardwareVersion);
 
             case ZenSensorProperty_SerialNumber:
-                return GET_OR_VN(EDevicePropertyVN::GetSerialNumber);
+                return get_or(EDevicePropertyVN::GetSerialNumber);
 
             case ZenSensorProperty_SensorModel:
-                return GET_OR_VN(EDevicePropertyVN::GetFirmwareVersion);
+                return get_or(EDevicePropertyVN::GetFirmwareVersion);
 
             default:
                 return EDevicePropertyVN::Ack;
