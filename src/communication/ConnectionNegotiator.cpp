@@ -86,8 +86,8 @@ namespace zen
             m_terminated = false;
             SPDLOG_DEBUG("Attempting to set sensor in command mode for connection negotiaton");
             // disable streaming during connection negotiation, command same for legacy and Ig1
-            if (//ZenError_None != communicator.send(0, uint8_t(EDevicePropertyV0::SetCommandMode), gsl::span<std::byte>())
-                ZenError_None != communicator.send(0, uint8_t(EDevicePropertyVN::GotoCommandMode), gsl::span<std::byte>())
+            if (ZenError_None != communicator.send(0, uint8_t(EDevicePropertyV0::SetCommandMode), gsl::span<std::byte>())
+                //ZenError_None != communicator.send(0, uint8_t(EDevicePropertyVN::GotoCommandMode), gsl::span<std::byte>())
                 )
             {
                 spdlog::error("Cannot set sensor in command mode");

@@ -95,7 +95,9 @@ namespace zen
         if (!ioSystem.value().get().isHighLevel()) {
             ConnectionNegotiator negotiator;
             auto communicator = std::make_unique<ModbusCommunicator>(negotiator,
-                std::make_unique<modbus::LpSimpleFrameFactory>(), std::make_unique<modbus::LpSimpleFrameParser>());
+                std::make_unique<modbus::LpFrameFactory>(), std::make_unique<modbus::LpFrameParser>()
+                //,std::make_unique<modbus::LpSimpleFrameFactory>(), std::make_unique<modbus::LpSimpleFrameParser>()
+                );
 
             // load the default baud rate, if needed
             if (desc.baudRate == 0) {
