@@ -166,7 +166,7 @@ int main(int argc, char *argv[])
     }
 
     for (unsigned idx = 0; idx < g_discoveredSensors.size(); ++idx)
-        std::cout << idx << ": " << g_discoveredSensors[idx].name << " ("  << g_discoveredSensors[idx].ioType << ")" << std::endl;
+        std::cout << idx << ": " << g_discoveredSensors[idx].name << " ("  << g_discoveredSensors[idx].ioType << ") serial: " << g_discoveredSensors[idx].serialNumber << std::endl;
 
     unsigned int idx;
     do
