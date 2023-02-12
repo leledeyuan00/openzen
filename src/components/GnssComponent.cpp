@@ -71,7 +71,7 @@ namespace zen
 
     ZenError GnssComponent::forwardRtkCorrections(RtkCorrectionSource correction,
         std::string const& hostname, unsigned long port) noexcept {
-        if (correction == RtkCorrectionSource::RTCM3NetworkStream) {
+        /*if (correction == RtkCorrectionSource::RTCM3NetworkStream) {
             m_rtcm3network = std::make_unique<RTCM3NetworkSource>();
 
             m_rtcm3network->addFrameCallback([&](uint16_t messageType, std::vector<std::byte> const& frame) {
@@ -103,7 +103,7 @@ namespace zen
             spdlog::info("Connecting to serial {0}:{1} for RTK corrections", hostname, port);
             m_rtcm3serial->start(hostname, port);
             return ZenError::ZenError_None;
-        }
+        }*/
 
         spdlog::error("Selected RTK correction source not supported");
 
@@ -111,14 +111,14 @@ namespace zen
     }
 
     ZenError GnssComponent::stopRtkCorrections() noexcept {
-        if (m_rtcm3network) {
+        /*if (m_rtcm3network) {
             m_rtcm3network->stop();
             m_rtcm3network = nullptr;
         }
         if (m_rtcm3serial) {
             m_rtcm3serial->stop();
             m_rtcm3serial = nullptr;
-        }
+        }*/
       return ZenError::ZenError_None;
    }
 
