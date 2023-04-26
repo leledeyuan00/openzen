@@ -87,6 +87,15 @@ namespace zen
             }
         }
         });
+        
+        //BE-SM series
+        m_sensorConfigs.push_back( { {"LPMS-BE-SM"},
+        {1,
+            {
+                ComponentConfig{1, g_zenSensorType_Imu, SpecialOptions_OnlySecondGyro}
+            }
+        }
+        });
 
         // match every other legacy sensor
         m_sensorConfigs.push_back( { {"*"},
