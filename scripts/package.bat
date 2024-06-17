@@ -9,7 +9,7 @@ set dt=%dt: =0%
 FOR /F "tokens=*" %%g IN ('git rev-parse --short HEAD') do (SET GIT_COMMIT_HASH=%%g)
 
 @REM Set artifact filename
-set ARTIFACT_FILENAME=OpenZen-%dt%-%GIT_COMMIT_HASH%
+set ARTIFACT_FILENAME=OpenZen-win-x64-%dt%-%GIT_COMMIT_HASH%
 mkdir %ARTIFACT_FILENAME% && cd %ARTIFACT_FILENAME%
 
 @REM Copy the files to the artifact folder

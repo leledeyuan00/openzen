@@ -99,10 +99,8 @@ pipelines:
           script:
             - cd scripts
             - $pythonVenvDir = '../../../python-venv'
-            - ./build.ps1
-            - ./package.ps1
-          artifacts:
-            - build-local/**
+            - ./build.bat
+            - ./package.bat
 
     ubuntu-16-04-x64-release:
       - step:
