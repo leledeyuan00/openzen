@@ -1,5 +1,5 @@
 # Python Build Script
-This documentation will guide you to quickly generate OpenZen Python library.
+This documentation will guide you to quickly generate OpenZen Python library. Before building Python bindings, you should have `OpenZen.dll` generated in your `build` directory.
 
 ## Preparation
 
@@ -9,4 +9,4 @@ This documentation will guide you to quickly generate OpenZen Python library.
 ## Build release
 
 1. in powershell, set variable `$pythonVenvDir = "../../../python-venv"`
-2. call ` .\release.ps1 py311`
+2. call `.\release.ps1 py311`

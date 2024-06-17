@@ -90,6 +90,20 @@ pipelines:
             - make
             - ./OpenZenTests
   custom:
+    local-build-windows:
+      - step:
+          name: Windows Local Build
+          runs-on: 
+            - windows
+            - self.hosted
+          script:
+            - cd scripts
+            - $pythonVenvDir = '../../../python-venv'
+            - ./build.ps1
+            - ./package.ps1
+          artifacts:
+            - build-local/**
+
     ubuntu-16-04-x64-release:
       - step:
           name: Linux x64 Ubuntu 16.04 Release

@@ -9,13 +9,13 @@ if ($pythonVersion -notlike "py*") {
 
 # Define the virtual environment directory (you need to set this to your actual venv directory path)
 # Check if the variable is not set or null
-if ($pythonVenvDir -eq $null) {
+if ($env:pythonVenvDir -eq $null) {
     Write-Host "Variable 'pythonVenvDir' is not set."
     exit 1
 }
 
 # Construct the path to the activation script
-$activateScript = "$pythonVenvDir\$pythonVersion\Scripts\Activate.ps1"
+$activateScript = "$env:pythonVenvDir\$pythonVersion\Scripts\Activate.ps1"
 
 # Check if the activation script exists
 if (-Not (Test-Path $activateScript)) {
@@ -27,24 +27,21 @@ if (-Not (Test-Path $activateScript)) {
 Write-Host "Activating virtual environment: $pythonVersion"
 & $activateScript
 
-# Create an output folder
-# Check if the directory exists
-$outputDirName = "lib-$pythonVersion"
-if (Test-Path $outputDirName) {
-    # If it exists, remove it
-    Remove-Item -Path $outputDirName -Recurse -Force
-}
-New-Item -Name $outputDirName -ItemType Directory
+# # Create an output folder
+# # Check if the directory exists
+# $outputDirName = "lib-$pythonVersion"
+# if (Test-Path $outputDirName) {
+#     # If it exists, remove it
+#     Remove-Item -Path $outputDirName -Recurse -Force
+# }
+# New-Item -Name $outputDirName -ItemType Directory
 
 # Build the setup.py
 Write-Host "Building setup.py:"
-python setup.py build_ext --build-lib $outputDirName
+python setup.py build_ext --inplace
 
-# Change to the newly created directory
-Set-Location -Path $outputDirName
-
-# Copy the DLL files
-Copy-Item -Path "..\..\build\Debug\OpenZen.dll" -Destination $outputDirName -Force
-Copy-Item -Path "..\..\build\SiUSBXp.dll" -Destination $outputDirName -Force
+# # Copy the DLL files
+# Copy-Item -Path "..\..\build\Debug\OpenZen.dll" -Destination $outputDirName -Force
+# Copy-Item -Path "..\..\build\SiUSBXp.dll" -Destination $outputDirName -Force
 
 Write-Host "$pyhonVersion library built successfully."
