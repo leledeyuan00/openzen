@@ -97,8 +97,8 @@ pipelines:
             - windows
             - self.hosted
           script:
+            - ls
             - cd scripts
-            - $pythonVenvDir = '../../../python-venv'
             - ./build.bat
             - ./package.bat
 
