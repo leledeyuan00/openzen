@@ -97,6 +97,7 @@ pipelines:
             - windows
             - self.hosted
           script:
+            - git submodule update --init --recursive
             - ls
             - cd scripts
             - ./build.bat
