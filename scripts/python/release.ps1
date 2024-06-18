@@ -27,21 +27,8 @@ if (-Not (Test-Path $activateScript)) {
 Write-Host "Activating virtual environment: $pythonVersion"
 & $activateScript
 
-# # Create an output folder
-# # Check if the directory exists
-# $outputDirName = "lib-$pythonVersion"
-# if (Test-Path $outputDirName) {
-#     # If it exists, remove it
-#     Remove-Item -Path $outputDirName -Recurse -Force
-# }
-# New-Item -Name $outputDirName -ItemType Directory
-
 # Build the setup.py
 Write-Host "Building setup.py:"
 python setup.py build_ext --inplace
-
-# # Copy the DLL files
-# Copy-Item -Path "..\..\build\Debug\OpenZen.dll" -Destination $outputDirName -Force
-# Copy-Item -Path "..\..\build\SiUSBXp.dll" -Destination $outputDirName -Force
 
 Write-Host "$pyhonVersion library built successfully."

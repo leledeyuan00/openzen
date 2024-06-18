@@ -98,10 +98,10 @@ pipelines:
             - self.hosted
           script:
             - git submodule update --init --recursive
-            - ls
             - cd scripts
             - ./build.bat
             - ./package.bat
+            - ./upload.bat
 
     ubuntu-16-04-x64-release:
       - step:

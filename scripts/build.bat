@@ -3,13 +3,11 @@
 
 cd ..
 
-
 @REM mkdir build && cd build
 if exist build (
     rd /S /Q build
 )
 mkdir build
-dir
 cd build
 
 cmake ..
