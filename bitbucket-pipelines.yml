@@ -101,7 +101,7 @@ pipelines:
             - cd scripts
             - ./build.bat
             - ./package.bat
-            - ./upload.bat
+            - ./upload.ps1
 
     ubuntu-16-04-x64-release:
       - step:
