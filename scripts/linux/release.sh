@@ -71,4 +71,5 @@ mkdir -p python
 find ../build/build/lib* -name "*.so" -exec cp {} python/ \;
 echo "Please copy libOpenZen.so to the same directory, and run \`export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:.\` before running python script." > python/README.txt
 
-tar -czvf $filename.tar.gz .
+cd ..
+tar -czvf $filename.tar.gz ./$filename
