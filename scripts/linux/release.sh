@@ -1,3 +1,5 @@
+# THIS SCRIPT SHOULD BE CALLED FROM PROJECT ROOT DIRECTORY!
+
 # List of Python environments
 python_envs=()
 
@@ -50,7 +52,7 @@ git_commit_hash=$(git rev-parse --short HEAD)
 # Get the system name and architecture
 system_name=$(lsb_release -si)
 system_version=$(lsb_release -sr | sed 's/\.//')
-machine_type=$(uname -m)
+system_arch=$(uname -m)
 distro_info="${system_name}${system_version}-${machine_type}"
 
 # Create the filename string
