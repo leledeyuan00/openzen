@@ -102,7 +102,19 @@ pipelines:
             - ./build.bat
             - ./package.bat
             - ./upload.ps1
-
+    
+    ubuntu-22-04-x64-release:
+      - step:
+          name: Linux x64 Ubuntu 22.04 Release
+          image:
+            name: yongkin45/ubuntu-2204:latest
+          script:
+            - git submodule update --init
+            # build and zip
+            - scripts/ubuntu/release.sh
+            # upload to Download
+            - scripts/ubuntu/upload.sh
+            
     ubuntu-16-04-x64-release:
       - step:
           name: Linux x64 Ubuntu 16.04 Release
