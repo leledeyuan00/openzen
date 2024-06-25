@@ -12,6 +12,8 @@ parser.add_argument('--include_dirs', metavar='include_dirs', type=str, nargs='+
                     help='the directories of the includes')
 parser.add_argument('--library_dirs', metavar='library_dirs', type=str, nargs='+', required=True,
                     help='the directories of the libraries')
+parser.add_argument('--output_dir', metavar='output_dir', type=str, required=False, default='build',
+                    help='the directory for the output artifacts')
 
 # Parse the arguments
 args = parser.parse_args()
@@ -27,6 +29,11 @@ elif platform.system() == 'Linux':
 else:
     print("Unsupported system")
     exit(1)
+
+class CustomBuildExtCommand(build_ext):
+    def build_extensions(self):
+        self.build_lib = args.output_dir
+        super().build_extensions()
 
 ext_modules = [
     Extension(
@@ -48,6 +55,6 @@ setup(
     description='OpenZen Sensor Library Python Bindings',
     ext_modules=ext_modules,
     script_args=['build_ext'],
-    cmdclass={'build_ext': build_ext},
+    cmdclass={'build_ext': CustomBuildExtCommand},
     zip_safe=False,
 )

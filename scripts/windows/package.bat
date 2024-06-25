@@ -1,6 +1,5 @@
 @REM 3. zip and release
 
-cd ..
 @REM Get current time 
 set dt=%DATE:~6,4%%DATE:~0,2%%DATE:~3,2%-%TIME:~0,2%%TIME:~3,2%
 set dt=%dt: =0%
@@ -35,5 +34,3 @@ echo To run cpp and python examples, please copy the contents of the dll folder 
 
 cd ..
 tar acvf %ARTIFACT_FILENAME%.zip %ARTIFACT_FILENAME%
-
-cd scripts

@@ -1,5 +1,4 @@
 # Upload the release to Bitbucket
-cd ..
 $filePath = (Get-ChildItem -Path . -Filter "OpenZen-*.zip").FullName
 echo "Uploading the release `"$filePath`" to Bitbucket ..."
 echo "Using BITBUCKET_ACCESS_TOKEN[0:6]: $($env:BITBUCKET_ACCESS_TOKEN.Substring(0, 6))"
@@ -22,5 +21,3 @@ $bodyLines = (
 ) -join $LF
 
 Invoke-RestMethod -Uri $uri -Method Post -ContentType "multipart/form-data; boundary=`"$boundary`"" -Body $bodyLines -Headers $headers
-
-cd scripts

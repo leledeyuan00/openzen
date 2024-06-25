@@ -98,10 +98,9 @@ pipelines:
             - self.hosted
           script:
             - git submodule update --init --recursive
-            - cd scripts
-            - ./build.bat
-            - ./package.bat
-            - ./upload.ps1
+            - scripts/windows/build.bat
+            - scripts/windows/package.bat
+            - scripts/windows/upload.ps1
     
     ubuntu-22-04-x64-release:
       - step:

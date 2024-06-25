@@ -1,3 +1,5 @@
+# This script is called from root directory of the project
+
 # Define the Python version from the script argument
 $pythonVersion = $args[0]
 
@@ -29,6 +31,6 @@ Write-Host "Activating virtual environment: $pythonVersion"
 
 # Build the setup.py
 Write-Host "Building setup.py:"
-python setup.py build_ext --inplace
+python build/setup.py --sources=src/bindings/OpenZenPython.cpp --include_dirs=include --library_dirs=build --output_dir=build
 
 Write-Host "$pyhonVersion library built successfully."
