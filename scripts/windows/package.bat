@@ -14,18 +14,18 @@ mkdir %ARTIFACT_FILENAME% && cd %ARTIFACT_FILENAME%
 @REM Copy the files to the artifact folder
 
 mkdir cpp
-xcopy /E /I /Y ..\build\examples\Debug\*.exe cpp
+xcopy /E /I /Y ..\build\examples\Release\*.exe cpp
 
 mkdir python
-copy ..\scripts\python\*.pyd python
+copy ..\build\*.pyd python
 copy ..\examples\ExamplePython.py python
 
 mkdir dll
-copy ..\build\Debug\OpenZen.dll dll
+copy ..\build\Release\OpenZen.dll dll
 copy ..\build\SiUSBXp.dll dll
 
 mkdir lib
-copy ..\build\Debug\OpenZen.lib lib
+copy ..\build\Release\OpenZen.lib lib
 
 mkdir include
 xcopy /E /I /Y ..\include include

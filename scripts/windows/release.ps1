@@ -31,6 +31,7 @@ Write-Host "Activating virtual environment: $pythonVersion"
 
 # Build the setup.py
 Write-Host "Building setup.py:"
-python build/setup.py --sources=src/bindings/OpenZenPython.cpp --include_dirs=include --library_dirs=build --output_dir=build
+Copy-Item -Path "scripts/python/setup.py" -Destination "build/"
+python build/setup.py --sources=src/bindings/OpenZenPython.cpp --include_dirs=include --library_dirs=build/Release --output_dir=build
 
 Write-Host "$pyhonVersion library built successfully."
