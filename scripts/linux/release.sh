@@ -68,7 +68,7 @@ cp ../build/examples/OpenZen* cpp/
 echo "Please copy libOpenZen.so to the same directory before running cpp examples." > cpp/README.txt
 
 mkdir -p python
-find ../build/build/lib* -name "*.so" -exec cp {} python/ \;
+find ../build/build/ -name "*.so" -exec cp {} python/ \;
 echo "Please copy libOpenZen.so to the same directory, and run \`export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:.\` before running python script." > python/README.txt
 
 cd ..
