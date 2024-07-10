@@ -494,7 +494,7 @@ namespace zen
 
     void Sensor::upload(std::vector<std::byte> firmware)
     {
-        constexpr uint32_t PAGE_SIZE = 255;
+        constexpr uint32_t FIRMWARE_PAGE_SIZE = 255;
 
         auto& outError = m_updatingFirmware ? m_updateFirmwareError : m_updateIAPError;
         auto& updated = m_updatingFirmware ? m_updatedFirmware : m_updatedIAP;
@@ -505,8 +505,8 @@ namespace zen
             updated = true;
         });
 
-        const uint32_t nFullPages = static_cast<uint32_t>(firmware.size() / PAGE_SIZE);
-        const uint32_t remainder = firmware.size() % PAGE_SIZE;
+        const uint32_t nFullPages = static_cast<uint32_t>(firmware.size() / FIRMWARE_PAGE_SIZE);
+        const uint32_t remainder = firmware.size() % FIRMWARE_PAGE_SIZE;
         const uint32_t nPages = remainder > 0 ? nFullPages + 1 : nFullPages;
         if (auto error = m_communicator->sendAndWaitForAck(0, function, property, gsl::make_span(reinterpret_cast<const std::byte*>(&nPages), sizeof(nPages))))
         {
@@ -516,7 +516,7 @@ namespace zen
 
         for (unsigned idx = 0; idx < nPages; ++idx)
         {
-            if (auto error = m_communicator->sendAndWaitForAck(0, function, property, gsl::make_span(firmware.data() + idx * PAGE_SIZE, PAGE_SIZE)))
+            if (auto error = m_communicator->sendAndWaitForAck(0, function, property, gsl::make_span(firmware.data() + idx * FIRMWARE_PAGE_SIZE, FIRMWARE_PAGE_SIZE)))
             {
                 outError = error;
                 return;
@@ -524,7 +524,7 @@ namespace zen
         }
 
         if (remainder > 0)
-            if (auto error = m_communicator->sendAndWaitForAck(0, function, property, gsl::make_span(firmware.data() + nFullPages * PAGE_SIZE, remainder)))
+            if (auto error = m_communicator->sendAndWaitForAck(0, function, property, gsl::make_span(firmware.data() + nFullPages * FIRMWARE_PAGE_SIZE, remainder)))
                 outError = error;
     }
 
