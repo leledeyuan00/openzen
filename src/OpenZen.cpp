@@ -20,6 +20,7 @@
 
 #include "SensorClient.h"
 #include "components/GnssComponent.h"
+#include "utility/Underlying.h"
 
 namespace
 {
@@ -99,7 +100,7 @@ ZEN_API ZenError ZenSetLogLevel(ZenLogLevel logLevel) {
     else if (logLevel == ZenLogLevel::ZenLogLevel_Error) {
         spdlog::set_level(spdlog::level::err);
     } else {
-        spdlog::error("Log Level {} not suppored", fmt::underlying(logLevel));
+        spdlog::error("Log Level {} not suppored", LP::to_underlying(logLevel));
         return ZenError_InvalidArgument;
     }
 

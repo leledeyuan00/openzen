@@ -12,6 +12,7 @@
 
 #include "utility/Finally.h"
 #include "utility/StringView.h"
+#include "utility/Underlying.h"
 
 #include <spdlog/spdlog.h>
 #include <iostream>
@@ -60,7 +61,7 @@ namespace zen
             if (auto parserError = m_parser->parse(data); parserError != modbus::FrameParseError_None)
             {
                 spdlog::debug("Parsing of packet failed, can happen when OpenZen started to parse in the middle of a package. Error: {}",
-                    fmt::underlying(parserError));
+                    LP::to_underlying(parserError));
                 // drop first byte and look for new start character
                 m_parser->reset();
                 data = data.subspan(1);
@@ -78,7 +79,7 @@ namespace zen
                 if (auto error = m_subscriber->processReceivedData(frame.address, frame.function, frame.data); error && error != ZenError_BufferTooSmall)
                 {
                     spdlog::error("Failed to process message with address {} function {} data {}. Error: {}",
-                        frame.address, frame.function, util::spanToString(frame.data), fmt::underlying(error));
+                        frame.address, frame.function, util::spanToString(frame.data), LP::to_underlying(error));
                 }
                 m_parser->reset();
             }
