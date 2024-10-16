@@ -2,7 +2,7 @@
 # -----
 # Custom Docker image which brings C++ compiler and boost libraries
 image:
-  name: thauth/buildbox-multi-platform:15
+  name: mcr.microsoft.com/devcontainers/cpp:ubuntu-20.04
   username: $DOCKER_HUB_USERNAME
   password: $DOCKER_HUB_PASSWORD
   email: $DOCKER_HUB_EMAIL
