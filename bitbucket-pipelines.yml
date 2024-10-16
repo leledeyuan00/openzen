@@ -22,7 +22,7 @@ pipelines:
           script:
             - git submodule update --init
             - mkdir ../linux_x64_build && cd ../linux_x64_build
-            - /opt/cmake-3.16.3-Linux-x86_64/bin/cmake ../build -DZEN_PYTHON=ON
+            - cmake ../build -DZEN_PYTHON=ON
             - make
             - ./OpenZenTests
       - step:
@@ -30,7 +30,7 @@ pipelines:
           script:
             - git submodule update --init
             - mkdir ../linux_x64_build && cd ../linux_x64_build
-            - /opt/cmake-3.16.3-Linux-x86_64/bin/cmake -DCMAKE_UNITY_BUILD=TRUE ../build
+            - cmake -DCMAKE_UNITY_BUILD=TRUE ../build
             - make
             - ./OpenZenTests
       - step:
@@ -38,7 +38,7 @@ pipelines:
           script:
             - git submodule update --init
             - mkdir ../linux_x64_build && cd ../linux_x64_build
-            - /opt/cmake-3.16.3-Linux-x86_64/bin/cmake -DZEN_USE_STATIC_LIBS=ON ../build
+            - cmake -DZEN_USE_STATIC_LIBS=ON ../build
             - make
             - ./OpenZenTests
       - step:
@@ -46,7 +46,7 @@ pipelines:
           script:
             - git submodule update --init
             - mkdir ../linux_x64_build && cd ../linux_x64_build
-            - cmake -DCMAKE_CXX_COMPILER=clang++-6.0 -DCMAKE_C_COMPILER=clang-6.0 ../build
+            - cmake -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_C_COMPILER=clang ../build
             - make
             - ./OpenZenTests
       - step:
@@ -62,7 +62,7 @@ pipelines:
           script:
             - git submodule update --init
             - mkdir ../linux_x64_build && cd ../linux_x64_build
-            - /opt/cmake-3.16.3-Linux-x86_64/bin/cmake -DZEN_NETWORK=ON -DZEN_PYTHON=ON -DZEN_INTERNAL_CXX_VERSION=20 ../build
+            - cmake -DZEN_NETWORK=ON -DZEN_PYTHON=ON -DZEN_INTERNAL_CXX_VERSION=20 ../build
             - make
             - ./OpenZenTests
       - step:
@@ -86,7 +86,7 @@ pipelines:
           script:
             - git submodule update --init
             - mkdir linux_x64_build_release && cd linux_x64_build_release
-            - /opt/cmake-3.16.3-Linux-x86_64/bin/cmake -DCMAKE_INSTALL_PREFIX=../openzen_release_build -DCMAKE_CXX_COMPILER=g++-7 -DCMAKE_C_COMPILER=gcc-7 -DZEN_STATIC_LINK_LIBCXX=ON ..
+            - cmake -DCMAKE_INSTALL_PREFIX=../openzen_release_build -DCMAKE_CXX_COMPILER=g++-7 -DCMAKE_C_COMPILER=gcc-7 -DZEN_STATIC_LINK_LIBCXX=ON ..
             - make
             - ./OpenZenTests
   custom:
