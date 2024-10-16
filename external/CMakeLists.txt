@@ -6,7 +6,6 @@ if (ZEN_USE_STATIC_LIBS)
     # install spdlog in case of static build
     # because CMake will otherwise complain about
     # missing export target
-    set(SPDLOG_INSTALL ON CACHE BOOL "" FORCE)
     set(PYBIND11_INSTALL ON CACHE BOOL "" FORCE)
 endif()
 
@@ -60,9 +59,6 @@ set(JUST_INSTALL_CEREAL ON CACHE BOOL "" FORCE)
 # which will fix this in the future
 # https://github.com/USCiLab/cereal/pull/659
 add_subdirectory(cereal EXCLUDE_FROM_ALL)
-
-add_subdirectory(spdlog EXCLUDE_FROM_ALL)
-set_property(TARGET spdlog PROPERTY POSITION_INDEPENDENT_CODE ON)
 
 # expose the Asio headers as library
 add_library(openzen_asio INTERFACE)
