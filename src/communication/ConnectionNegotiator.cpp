@@ -31,7 +31,8 @@ namespace zen
     {
         // add all supported sensor types and their configurations
         // NAV series
-        m_sensorConfigs.push_back( { {"LPMS-NAV3-CAN", "LPMS-NAV3-RS232", "LPMS-NAV3-RS485", "LPMS-NAV3-TTL", "LPMS-NAV3-RS422", "LPMS-NAV3-CANOPEN"},
+        m_sensorConfigs.push_back( { {"LPMS-NAV3-CAN", "LPMS-NAV3-RS232", "LPMS-NAV3-RS485", "LPMS-NAV3-TTL","LPMS-NAV3-CANOPEN"\
+                                      "LPMS-NAV3S-CAN", "LPMS-NAV3S-RS232", "LPMS-NAV3S-RS485", "LPMS-NAV3S-TTL","LPMS-NAV3S-CANOPEN"},
         {1,
             { ComponentConfig{1, g_zenSensorType_Imu, SpecialOptions_OnlyFirstGyro}
             }
