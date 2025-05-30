@@ -88,17 +88,29 @@ namespace zen
 
         std::optional<T> waitToPop() noexcept
         {
-            // Wait a long time.
-            return waitToPopFor(std::chrono::milliseconds::max());
+            return waitToPopImpl();
         }
 
         template <class Rep, class Period>
         std::optional<T> waitToPopFor(std::chrono::duration<Rep, Period> waitTime) noexcept
         {
+            return waitToPopImpl(waitTime);
+        }
+
+    private:
+        template<typename... A>
+        std::optional<T> waitToPopImpl(A... waitTime) noexcept
+        {
             std::unique_lock<std::mutex> lock(m_mutex);
 
             ++m_nWaiters;
-            m_cv.wait_for(lock, waitTime, [this]() { return !m_container.empty() || m_terminate; });
+            if constexpr (sizeof...(waitTime) == 1) {
+                m_cv.wait_for(lock, waitTime..., [this]() { return !m_container.empty() || m_terminate; });
+            }
+            else {
+                static_assert(sizeof...(waitTime) == 0, "Call needs zero or one arguments.");
+                m_cv.wait(lock, [this]() { return !m_container.empty() || m_terminate; });
+            }
             --m_nWaiters;
 
             if (m_terminate)
@@ -116,7 +128,6 @@ namespace zen
             return result;
         }
 
-    private:
         Container m_container;
         std::condition_variable m_cv;
         std::mutex m_mutex;
