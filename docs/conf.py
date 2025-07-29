@@ -7,12 +7,16 @@
 # -- Project information -----------------------------------------------------
 
 project = 'OpenZen'
-copyright = '2020, LP-Research Inc.'
+copyright = '2025, LP-Research Inc.'
 author = 'LP-Research Inc.'
 
 master_doc = 'index'
 
 # use a much nicer theme
+#html_theme = 'furo'
 html_theme = 'sphinx_rtd_theme'
-# use the theme from our code repository because it is not installed by default any more
-html_theme_path = ["_themes", ]
+# install latest sphinx_rtd_theme (>=3.0.2): 
+# pip install sphinx_rtd_theme
+# pip show sphinx_rtd_theme
+# Otherwise search function does not work
+# html_theme_path = ["_themes", ]

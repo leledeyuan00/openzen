@@ -83,6 +83,27 @@ by the interface using the following method:
         print ("A: {} g".format(imu_data.a))
         print ("G: {} degree/s".format(imu_data.g1))
 
+Toggle Streaming/Command mode
+=============================
+
+Property: `openzen.ZenImuProperty.StreamData`
+Type:   `bool` 
+
+.. code-block:: python
+
+    # Set command mode
+    error = imu.set_bool_property(openzen.ZenImuProperty.StreamData, False)
+    # Set stremaing mode
+    error = imu.set_bool_property(openzen.ZenImuProperty.StreamData, True)
+
+    # Check mode
+    error, is_streaming = imu.get_bool_property(openzen.ZenImuProperty.StreamData)
+    if not error == openzen.ZenError.NoError:
+        print ("Can't load streaming settings")
+        sys.exit(1)
+
+    print ("Sensor is streaming data: {}".format(is_streaming))
+
 Troubleshooting
 ===============
 
