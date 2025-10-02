@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.10)
+cmake_minimum_required(VERSION 3.14)
 
 if (APPLE)
 # enable_language(OBJCXX) misidentifies .mm files as C++ when doing a Unity build,
