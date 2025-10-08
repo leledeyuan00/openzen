@@ -39,7 +39,7 @@ if (CMAKE_COMPILER_IS_GNUCC AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 7.0)
     message(FATAL_ERROR "GCC Version 7.0 or newer is needed to compile OpenZen")
 endif()
 
-set (ZEN_BLUETOOTH_DEFAULT ON)
+set (ZEN_BLUETOOTH_DEFAULT OFF)
 
 ## check if libbluetooth is available on non-Apple Unix
 if(UNIX AND NOT APPLE)
@@ -66,7 +66,7 @@ option(ZEN_STATIC_LINK_LIBCXX "Option to statically link libstdc++ to be portabl
 # linux needs libbluetooth-dev to be able to compile, so disable it by default
 option(ZEN_BLUETOOTH "Compile OpenZen with bluetooth support" ${ZEN_BLUETOOTH_DEFAULT})
 option(ZEN_PCAN "Compile OpenZen Peak CAN USB adapter support" OFF)
-option(ZEN_BLUETOOTH_BLE "Compile OpenZen with bluetooth low-energy support, needs Qt installed" OFF)
+option(ZEN_BLUETOOTH_BLE "Compile OpenZen with bluetooth low-energy support, needs Qt installed" ON)
 option(ZEN_NETWORK "Compile OpenZen with support for network streaming of measurement data" OFF)
 option(ZEN_CSHARP "Compile C# bindings for OpenZen" ON)
 option(ZEN_PYTHON "Compile Python bindings for OpenZen" OFF)

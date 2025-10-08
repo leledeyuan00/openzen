@@ -171,7 +171,7 @@ int main(int argc, char *argv[])
     // there are 2 ways of resolving this issue:
     // 
     // 1. uncomment the following line so to change the connection baud rate
-    // g_discoveredSensors[idx].baudRate = 115200;
+    g_discoveredSensors[idx].baudRate = 115200;
     //
     // 2. connect to the sensor byName, with baud rate being the last parameter. In this way we don't need to call client.listSensorsAsync()
     // auto sensorPair = client.obtainSensorByName("SiUsb", "lpmscu2000573", 921600);
